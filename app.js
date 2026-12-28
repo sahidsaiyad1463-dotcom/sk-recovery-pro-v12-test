@@ -369,4 +369,63 @@ function renderReport(){
  $("reportSummary").textContent=`${reportRecords.length} customer record(s) · Outstanding ${money(reportRecords.reduce((s,r)=>s+Number(r.outstanding||0),0))}`;
  $("reportRows").innerHTML=reportRecords.length?reportRecords.map(r=>{
   const fs=[1,2,3].map(n=>r.followups?.[n]?`F${n}: ${esc(r.followups[n].date)} ${esc(r.followups[n].remarks||"")}`:`F${n}: —`).concat((r.followups?.home||[]).map(f=>`Visit: ${esc(f.date)} ${esc(f.remarks||"")}`)).join("<br>");
-  return `<tr><td>${esc(r.account)}</td><td>${esc(r.name)}</td><td>${esc(r.loanType)}</td><td>${esc(r.overdueCount||
+  
+  return `<tr>
+   <td>${esc(r.account)}</td>
+   <td>${esc(r.name)}</td>
+   <td>${esc(r.loanType)}</td>
+   <td>${esc(r.overdueCount||"—")}</td>
+   <td>${money(r.overdueAmount)}</td>
+   <td>${money(r.outstanding)}</td>
+   <td>${fs}</td>
+   <td>${esc(r.agentName||"—")}</td>
+  </tr>`;
+ }).join(""):'<tr><td colspan="8">No records.</td></tr>';
+}
+
+function download(filename,content,type="text/plain"){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("applyReport").onclick=renderReport;
+$("reportLoanFilter").onchange=renderReport;
+$("reportAgentFilter").oninput=renderReport;
+$("reportFrom").onchange=renderReport;
+$("reportTo").onchange=renderReport;
+
+$("exportCsv").onclick=()=>{
+ const headers=["Account","Customer","Loan","Overdue Count","Overdue Amount","Outstanding","Follow-ups / Home Visits","Agent"];
+ const rows=reportRecords.map(r=>{
+  const follow=[1,2,3].map(n=>{
+   const f=r.followups?.[n];
+   return f?`F${n}: ${f.date||""} ${f.remarks||""}`:`F${n}: Pending`;
+  }).concat((r.followups?.home||[]).map(f=>`Visit: ${f.date||""} ${f.remarks||""}`)).join(" | ");
+  return [r.account,r.name,r.loanType,r.overdueCount,r.overdueAmount,r.outstanding,follow,r.agentName];
+ });
+ const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ download("sk-recovery-report.csv","\uFEFF"+csv,"text/csv;charset=utf-8");
+};
+
+$("printReport").onclick=()=>window.print();
+
+$("exportBackup").onclick=()=>{
+ download("sk-recovery-backup.json",JSON.stringify(records,null,2),"application/json");
+ toast("Backup downloaded.");
+};
+
+$("deleteAll").onclick=()=>{
+ if(!confirm("Delete ALL customer records from this browser? This cannot be undone. Export a backup first if needed."))return;
+ records=[];
+ persist();
+ toast("All records deleted.");
+};
+
+renderAll();
