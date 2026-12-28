@@ -4,94 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b49">
-<meta name="description" content="SK Recovery Pro v1.2 - recovery workflow prototype">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css">
-<title>SK Recovery Pro v1.2</title>
+<meta name="description" content="SK Recovery Pro v1.3">
+<title>SK Recovery Pro v1.3</title>
+<style>
+:root{--navy:#102b49;--blue:#1e527d;--gold:#d8ad58;--ink:#172638;--muted:#718096;--line:#e5eaf0;--bg:#f4f7fb;--red:#b43c45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:86px}
+.top{height:66px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 16px;gap:12px;position:sticky;top:0;z-index:5}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#e8c477,#b98732);display:grid;place-items:center;color:#102b49;font-weight:900}
+.brand{flex:1}.brand small{display:block;color:#cbd8e5;font-size:11px}.page{max-width:760px;margin:auto;padding:18px 14px}
+.view{display:none}.view.active{display:block}h1{font-size:27px;margin:0 0 5px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--blue);font-weight:800;margin:0 0 6px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:74px;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;background:none;color:#8491a0;display:grid;gap:3px;justify-items:center;padding:8px;min-width:54px}.nav button.active{color:var(--blue);font-weight:800}.nav span{font-size:20px}.nav small{font-size:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.card,.panel,.customer{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 4px 16px #1c355008}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:23px;margin-top:5px}
+button,.btn{cursor:pointer;border:0;border-radius:10px;padding:11px 13px;font-size:12px;font-weight:750}.primary{background:var(--blue);color:white}.secondary{background:#eaf0f6;color:var(--navy)}.danger{background:#fae9e9;color:var(--red)}.full{width:100%}
+.row{display:flex;gap:8px;margin:12px 0}.row>*{flex:1;min-width:0}.toolbar{display:flex;gap:8px;margin:14px 0}.toolbar>*{min-width:0}
+input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:10px;background:white;padding:11px;color:var(--ink);font:inherit;font-size:12px;min-width:0}
+label{display:grid;gap:5px;font-size:11px;font-weight:700;color:#536477}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.span2{grid-column:span 2}
+.customer{margin:10px 0}.customer-head{display:flex;justify-content:space-between;gap:8px}.customer h3{margin:0;font-size:15px}.customer p{margin:5px 0;color:var(--muted);font-size:11px}.tag{display:inline-block;background:#edf2f7;border-radius:20px;padding:5px 8px;font-size:10px;margin:5px 4px 0 0}
+.notice{background:#fff5df;color:#74551b;padding:12px;border-radius:12px;font-size:11px;line-height:1.5;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{background:#eef3f8}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}
+dialog{border:0;border-radius:17px;width:min(94vw,620px);max-height:90vh;padding:17px;color:var(--ink);box-shadow:0 20px 80px #0005}dialog::backdrop{background:#0b1c2d99}.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.history{border-left:3px solid var(--gold);background:#f8fafc;padding:9px;margin:8px 0;font-size:11px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#142d47;color:white;padding:10px 15px;border-radius:25px;font-size:12px;display:none;z-index:30;max-width:90%}.toast.show{display:block}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:380px){.nav button{min-width:45px;padding:6px}.nav small{font-size:8px}}
+@media print{.top,.nav,.noprint{display:none!important}body{padding:0;background:white}.view{display:none!important}#reports{display:block!important}.page{padding:0}.tablewrap{overflow:visible}table{white-space:normal}}
+</style>
 </head>
 <body>
-<header class="topbar"><div class="brand-mark">SK</div><div class="brand-copy"><strong>SK Recovery Pro</strong><small>Recovery Management · v1.2</small></div><button class="icon-btn" id="lockInfo" aria-label="Security information">ⓘ</button></header>
+<header class="top"><div class="logo">SK</div><div class="brand"><b>SK Recovery Pro</b><small>Recovery Management · v1.3</small></div><button class="secondary" id="securityInfo">ⓘ</button></header>
 <main class="page">
-<section class="view active" id="dashboardView">
- <div class="welcome"><div><p class="eyebrow">WORKSPACE</p><h1>Dashboard</h1><p class="muted" id="todayLabel"></p></div><span class="pill">VERSION 1.2</span></div>
- <div class="stats-grid">
-  <article class="stat-card"><span>Total customers</span><b id="statCustomers">0</b><small>Saved on this device</small></article>
-  <article class="stat-card"><span>Total outstanding</span><b id="statOutstanding">₹0</b><small>Current balance</small></article>
-  <article class="stat-card"><span>Overdue customers</span><b id="statOverdue">0</b><small>Overdue count greater than zero</small></article>
-  <article class="stat-card"><span>Follow-ups pending</span><b id="statPending">0</b><small>Follow-ups 1, 2 and 3</small></article>
- </div>
- <div class="section-heading"><div><p class="eyebrow">OVERDUE TRACKER</p><h2>Overdue count</h2></div></div>
- <div class="bucket-grid" id="overdueCards"><p class="muted">No overdue records yet.</p></div>
- <div class="section-heading"><div><p class="eyebrow">PORTFOLIO</p><h2>Loan types</h2></div><button class="text-btn" data-go="customers">View all</button></div>
- <div class="panel" id="loanSummary"><p class="muted">No customer records yet.</p></div>
- <div class="section-heading"><div><p class="eyebrow">QUICK ACTION</p><h2>Get started</h2></div></div>
- <div class="quick-grid"><button class="quick-action" data-go="import"><span>⇧</span><b>Import list</b><small>CSV file</small></button><button class="quick-action" data-action="new-customer"><span>＋</span><b>Add customer</b><small>Enter details manually</small></button></div>
+<section class="view active" id="home">
+<p class="eyebrow">WORKSPACE</p><h1>Dashboard</h1><p class="muted" id="today"></p>
+<div class="grid">
+ <div class="card stat"><small>Total customers</small><b id="count">0</b></div>
+ <div class="card stat"><small>Total outstanding</small><b id="outstanding">₹0</b></div>
+ <div class="card stat"><small>Overdue customers</small><b id="overdue">0</b></div>
+ <div class="card stat"><small>Pending follow-ups</small><b id="pending">0</b></div>
+</div>
+<div class="panel"><h2>Quick actions</h2><div class="row"><button class="primary" data-open="customers" onclick="openView('customers')">Customers</button><button class="secondary" onclick="newCustomer()">＋ Add customer</button></div><button class="secondary full" onclick="openView('import')">Import CSV list</button></div>
+<div class="notice">Security reminder: this is a browser-based prototype. Use dummy/test records only. Do not enter confidential bank customer information.</div>
 </section>
-<section class="view" id="customersView">
- <div class="page-heading"><p class="eyebrow">YOUR PORTFOLIO</p><h1>Customers</h1><p class="muted">Search, review and update customer records.</p></div>
- <div class="toolbar"><input id="customerSearch" placeholder="Search name, account, mobile..." aria-label="Search customers"><select id="loanFilter"><option value="">All loan types</option></select></div>
- <div id="activeFilter" class="filter-note"></div><div id="customerList" class="customer-list"><div class="empty-state">No customers yet.</div></div>
- <button class="fab" data-action="new-customer" aria-label="Add customer">＋</button>
+<section class="view" id="customers">
+<p class="eyebrow">YOUR PORTFOLIO</p><h1>Customers</h1><div class="toolbar"><input id="search" placeholder="Search name, account, mobile"><select id="loanFilter"><option value="">All loan types</option></select></div>
+<div id="customerList"></div><button class="primary full" onclick="newCustomer()">＋ Add customer</button>
 </section>
-<section class="view" id="importView">
- <div class="page-heading"><p class="eyebrow">DATA INTAKE</p><h1>Import list</h1><p class="muted">Import PDF, photo or CSV reports and verify extracted data before saving.</p></div>
- <div class="notice warning"><b>Privacy reminder</b><p>This public GitHub Pages prototype is not approved for confidential bank data. Use dummy/sample records only. Do not upload real customer data.</p></div>
- <div class="panel upload-panel"><div class="upload-icon">⇧</div><h2>Select report (PDF / JPG / PNG / CSV)</h2><input type="file" id="sourceFile" accept=".csv,.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,text/csv" class="file-input"><label for="sourceFile" class="primary-btn">Choose file</label><p id="fileStatus" class="muted tiny">No file selected.</p><div id="importProgressWrap" hidden><progress id="importProgress" max="100" value="0" style="width:100%"></progress><p id="importProgressText" class="muted tiny">Waiting…</p></div></div>
- <div class="notice"><b>OCR note</b><p>PDF/photo text recognition uses PDF.js and Tesseract.js from CDN. Internet is required for OCR libraries and language data. Always verify OCR results in Preview before importing.</p></div>
- <div class="panel"><h2>CSV template</h2><code>loanType,accountNo,name,address,mobile,overdueCount,overdueAmount,installment,outstanding,dueDate,loanDate,agentName,agentCode</code><button class="secondary-btn full" id="downloadTemplate">Download CSV template</button></div>
- <div id="previewPanel" class="panel" hidden><h2>Import preview — verify and edit</h2><p id="previewSummary" class="muted tiny"></p><div class="table-wrap"><table><thead><tr><th>Loan</th><th>Account</th><th>Name</th><th>Mobile</th><th>Overdue</th><th>Overdue ₹</th><th>Outstanding ₹</th><th>Status</th></tr></thead><tbody id="previewRows"></tbody></table></div><div class="button-row"><button class="primary-btn" id="confirmImport">Import valid rows</button><button class="secondary-btn" id="cancelImport">Cancel preview</button></div></div>
- <div class="panel"><h2>Test data controls</h2><p class="muted tiny">These controls are for dummy/testing records only. Account numbers beginning TEST or records imported as test batches are treated as test data.</p><div class="button-row"><button class="secondary-btn" id="deleteTestData">Delete test data</button><button class="danger-btn" id="deleteLastBatch">Delete last imported batch</button></div></div>
+<section class="view" id="import">
+<p class="eyebrow">DATA INTAKE</p><h1>Import CSV</h1><p class="muted">Choose a CSV file with the template headers below. Verify your data before import.</p>
+<div class="panel"><input type="file" id="csvFile" accept=".csv,text/csv"><div class="row"><button class="secondary" onclick="downloadTemplate()">Download CSV template</button><button class="primary" onclick="readCSV()">Preview CSV</button></div><p class="muted" id="importStatus">No file selected.</p></div>
+<div class="panel" id="previewPanel" hidden><h2>Import preview</h2><p class="muted" id="previewSummary"></p><div class="tablewrap"><table><thead><tr><th>Loan</th><th>Account</th><th>Name</th><th>Status</th></tr></thead><tbody id="previewRows"></tbody></table></div><div class="row"><button class="primary" onclick="confirmImport()">Import valid rows</button><button class="secondary" onclick="cancelPreview()">Cancel</button></div></div>
 </section>
-<section class="view" id="reportsView">
- <div class="page-heading"><p class="eyebrow">PORTFOLIO INSIGHTS</p><h1>Reports</h1><p class="muted">Filter records and export a spreadsheet or printable report.</p></div>
- <div class="panel form-grid">
-  <label>Loan type<select id="reportLoanFilter"><option value="">All loan types</option></select></label><label>Agent name<input id="reportAgentFilter" placeholder="Any agent"></label>
-  <label>From due date<input id="reportFrom" type="date"></label><label>To due date<input id="reportTo" type="date"></label>
-  <button class="secondary-btn full span-2" id="applyReport">Apply filters</button>
- </div>
- <div class="report-summary" id="reportSummary">0 records</div><div class="button-row"><button class="primary-btn" id="exportCsv">Export Excel-compatible CSV</button><button class="secondary-btn" id="printReport">Print / Save PDF</button></div>
- <div class="table-wrap"><table><thead><tr><th>Account</th><th>Customer</th><th>Loan</th><th>Overdue count</th><th>Overdue amount</th><th>Outstanding</th><th>Follow-ups / Home visits</th><th>Agent</th></tr></thead><tbody id="reportRows"><tr><td colspan="8">No records.</td></tr></tbody></table></div>
- <p class="muted tiny">CSV opens in Excel. For PDF, use Print and choose Save as PDF.</p>
+<section class="view" id="reports">
+<p class="eyebrow">PORTFOLIO INSIGHTS</p><h1>Reports</h1><div class="formgrid panel">
+<label>Loan type<select id="reportLoan"><option value="">All loan types</option></select></label><label>Agent name<input id="reportAgent" placeholder="Any agent"></label>
+<label>From due date<input type="date" id="reportFrom"></label><label>To due date<input type="date" id="reportTo"></label>
+<button class="secondary span2" onclick="renderReport()">Apply filters</button></div>
+<p id="reportSummary" class="muted"></p><div class="row noprint"><button class="primary" onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div>
+<div class="tablewrap"><table><thead><tr><th>Account</th><th>Customer</th><th>Loan</th><th>Overdue</th><th>Overdue ₹</th><th>Outstanding ₹</th><th>Agent</th></tr></thead><tbody id="reportRows"></tbody></table></div>
 </section>
-<section class="view" id="aboutView">
- <div class="page-heading"><p class="eyebrow">APPLICATION</p><h1>About</h1></div>
- <div class="about-card"><div class="about-logo">SK</div><h2>SK Recovery Pro</h2><p>Banking Recovery Management System</p><div class="about-line"></div><p class="muted">Created by</p><h3>Sahid Saiyad</h3><span class="pill">Version 1.2</span></div>
- <div class="notice warning"><b>Important security limitation</b><p>This is a client-side prototype, not a bank-certified system. Browser local storage is not encrypted or access-controlled to banking standards. Do not enter real customer information. Written bank IT/security approval and a professional security review are required before real deployment.</p></div>
- <div class="panel"><h2>Local data controls</h2><p class="muted tiny">Records stay in this browser on this device. Clearing browser data may erase them. This is not a secure backup.</p><div class="button-row"><button class="secondary-btn" id="exportBackup">Export local backup</button><button class="danger-btn" id="deleteAll">Delete all local records</button></div></div>
- <p class="muted tiny center">SK Recovery Pro · Created by Sahid Saiyad</p>
+<section class="view" id="about">
+<p class="eyebrow">APPLICATION</p><h1>About</h1><div class="panel" style="text-align:center;padding:28px"><div class="logo" style="margin:auto">SK</div><h2 style="margin-top:14px">SK Recovery Pro</h2><p>Banking Recovery Management System</p><b>Created by Sahid Saiyad</b><p class="muted">Version 1.3</p></div>
+<div class="notice">Prototype only. Browser local storage is not encrypted or access-controlled to banking standards. Do not store real customer data.</div>
+<div class="panel"><h2>Local data controls</h2><div class="row"><button class="secondary" onclick="backup()">Export backup</button><button class="danger" onclick="deleteAll()">Delete all records</button></div></div>
 </section>
 </main>
-<nav class="bottom-nav" aria-label="Main navigation">
- <button class="nav-item selected" data-go="dashboard"><span>⌂</span><small>Home</small></button><button class="nav-item" data-go="customers"><span>♙</span><small>Customers</small></button><button class="nav-item" data-go="import"><span>⇧</span><small>Import</small></button><button class="nav-item" data-go="reports"><span>▤</span><small>Reports</small></button><button class="nav-item" data-go="about"><span>ⓘ</span><small>About</small></button>
+<nav class="nav noprint">
+<button class="active" data-nav="home" onclick="openView('home')"><span>⌂</span><small>Home</small></button>
+<button data-nav="customers" onclick="openView('customers')"><span>♙</span><small>Customers</small></button>
+<button data-nav="import" onclick="openView('import')"><span>⇧</span><small>Import</small></button>
+<button data-nav="reports" onclick="openView('reports')"><span>▤</span><small>Reports</small></button>
+<button data-nav="about" onclick="openView('about')"><span>ⓘ</span><small>About</small></button>
 </nav>
-<dialog id="customerDialog"><form id="customerForm" method="dialog">
- <div class="dialog-head"><div><p class="eyebrow">CUSTOMER RECORD</p><h2 id="dialogTitle">Add customer</h2></div><button type="button" class="icon-btn" id="closeDialog">✕</button></div><input type="hidden" id="recordId">
- <div class="form-grid">
-  <label>Loan type / code<input id="fLoanType" placeholder="e.g. 305" required></label><label>Loan account number<input id="fAccount" required></label>
-  <label class="span-2">Customer name<input id="fName" required></label><label class="span-2">Address<textarea id="fAddress" rows="2"></textarea></label>
-  <label>Mobile number<input id="fMobile" inputmode="tel"></label><label>Overdue count / number<input id="fOverdueCount" type="number" min="0" step="1" placeholder="e.g. 3"></label>
-  <label>Overdue amount (₹)<input id="fOverdueAmount" type="number" min="0" step="0.01"></label><label>Installment (₹)<input id="fInstallment" type="number" min="0" step="0.01"></label>
-  <label>Total outstanding (₹)<input id="fOutstanding" type="number" min="0" step="0.01"></label><label>Due date<input id="fDueDate" type="date"></label><label>Loan date<input id="fLoanDate" type="date"></label>
-  <label>Agent name (optional)<input id="fAgentName"></label><label>Agent code (optional)<input id="fAgentCode"></label>
- </div>
- <div class="button-row"><button type="submit" class="primary-btn">Save customer</button><button type="button" class="secondary-btn" id="cancelDialog">Cancel</button></div>
- </form></dialog>
-<dialog id="detailDialog">
- <div class="dialog-head"><div><p class="eyebrow">CUSTOMER DETAILS</p><h2 id="detailName">Customer</h2></div><button class="icon-btn" id="closeDetail">✕</button></div>
- <div id="detailContent"></div><div class="button-row"><button class="primary-btn" id="editCustomer">Edit details</button><button class="secondary-btn" id="callCustomer">Call</button></div>
- <h3>Follow-up history</h3><div id="followupList"></div><h3>Add follow-up</h3>
- <form id="followupForm" class="form-grid">
-  <label>Follow-up number<select id="followNumber"><option value="1">Follow-up 1</option><option value="2">Follow-up 2</option><option value="3">Follow-up 3</option><option value="home">Home visit (extra)</option></select></label>
-  <label>Date<input id="followDate" type="date" required></label><label>Method<select id="followMethod"><option>Phone Call</option><option>Home Visit</option><option>Other</option></select></label>
-  <label>Promised payment (₹)<input id="followPromise" type="number" min="0" step="0.01"></label>
-  <label class="span-2">Remarks<textarea id="followRemarks" rows="3" placeholder="Conversation / result / next action"></textarea></label><button class="primary-btn full span-2" type="submit">Save follow-up</button>
- </form>
- <h3>Record a payment</h3><form id="paymentForm" class="form-grid"><label>Payment amount (₹)<input id="paymentAmount" type="number" min="0.01" step="0.01" required></label><label>Payment date<input id="paymentDate" type="date" required></label><button class="secondary-btn full span-2" type="submit">Save payment & update balance</button></form><div id="paymentHistory"></div>
+<dialog id="customerDialog"><form id="customerForm">
+<div class="dhead"><div><p class="eyebrow">CUSTOMER RECORD</p><h2 id="dialogTitle">Add customer</h2></div><button type="button" class="secondary" onclick="$("customerDialog").close()">✕</button></div>
+<input type="hidden" id="recordId">
+<div class="formgrid">
+<label>Loan type / code<input id="fLoanType" required></label><label>Account number<input id="fAccount" inputmode="numeric" required></label>
+<label class="span2">Customer name<input id="fName" required></label><label class="span2">Address<textarea id="fAddress" rows="2"></textarea></label>
+<label>Mobile<input id="fMobile" inputmode="tel"></label><label>Overdue count<input id="fOverdueCount" type="number" min="0"></label>
+<label>Overdue amount ₹<input id="fOverdueAmount" type="number" min="0" step=".01"></label><label>Installment ₹<input id="fInstallment" type="number" min="0" step=".01"></label>
+<label>Outstanding ₹<input id="fOutstanding" type="number" min="0" step=".01"></label><label>Due date<input id="fDueDate" type="date"></label>
+<label>Loan date<input id="fLoanDate" type="date"></label><label>Agent name<input id="fAgentName"></label><label>Agent code<input id="fAgentCode"></label>
+</div><div class="row"><button class="primary" type="submit">Save customer</button><button class="secondary" type="button" onclick="$("customerDialog").close()">Cancel</button></div>
+</form></dialog>
+<dialog id="detailDialog"><div class="dhead"><h2 id="detailName">Customer</h2><button class="secondary" onclick="$("detailDialog").close()">✕</button></div><div id="detailContent"></div>
+<div class="row"><button class="primary" onclick="editCurrent()">Edit details</button><button class="secondary" onclick="callCurrent()">Call</button></div>
+<h3>Follow-up history</h3><div id="history"></div>
+<form id="followForm" class="formgrid"><label>Follow-up<select id="followNo"><option value="1">Follow-up 1</option><option value="2">Follow-up 2</option><option value="3">Follow-up 3</option><option value="home">Home visit</option></select></label><label>Date<input id="followDate" type="date" required></label><label>Method<select id="followMethod"><option>Phone Call</option><option>Home Visit</option><option>Other</option></select></label><label>Promise ₹<input id="followPromise" type="number" min="0" step=".01"></label><label class="span2">Remarks<textarea id="followRemarks" rows="2"></textarea></label><button class="primary span2" type="submit">Save follow-up</button></form>
+<h3>Record payment</h3><form id="paymentForm" class="formgrid"><label>Amount ₹<input id="paymentAmount" type="number" min=".01" step=".01" required></label><label>Date<input id="paymentDate" type="date" required></label><button class="secondary span2" type="submit">Save payment & update balance</button></form><div id="payments"></div>
 </dialog>
-<div id="toast" role="status" class="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="./app.js"></script>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const KEY="skRecoveryPro_demo_v1";
+let records=load(),activeId=null,previewRows=[];
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,followups:r.followups||{},payments:r.payments||[]}))}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));renderAll()}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function norm(v){return String(v??"").replace(/\s/g,"")}
+function validAccount(v){return /^\d+$/.test(norm(v))}
+function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function openView(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));if(id==="reports")renderReport();if(id==="customers")renderCustomers()}
+function renderAll(){renderDashboard();renderCustomers();populateFilters();renderReport()}
+function renderDashboard(){$("count").textContent=records.length;$("outstanding").textContent=money(records.reduce((s,r)=>s+Number(r.outstanding||0),0));$("overdue").textContent=records.filter(r=>Number(r.overdueCount||0)>0).length;$("pending").textContent=records.reduce((s,r)=>s+[1,2,3].filter(n=>!r.followups?.[n]).length,0);$("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function populateFilters(){let vals=[...new Set(records.map(r=>r.loanType).filter(Boolean))].sort();["loanFilter","reportLoan"].forEach(id=>{let e=$(id),old=e.value;e.innerHTML='<option value="">All loan types</option>'+vals.map(v=>`<option>${esc(v)}</option>`).join("");e.value=vals.includes(old)?old:""})}
+function renderCustomers(){let q=($("search").value||"").toLowerCase(),loan=$("loanFilter").value;let list=records.filter(r=>(!loan||r.loanType===loan)&&[r.name,r.account,r.mobile,r.address].join(" ").toLowerCase().includes(q));$("customerList").innerHTML=list.length?list.map(r=>`<article class="customer"><div class="customer-head"><div><h3>${esc(r.name)}</h3><p>Account: ${esc(r.account)} · Loan: ${esc(r.loanType)}</p></div><b>${money(r.outstanding)}</b></div><span class="tag">${Number(r.overdueCount||0)} overdue</span><span class="tag">Overdue ${money(r.overdueAmount)}</span><span class="tag">Due ${esc(r.dueDate||"—")}</span><div class="row"><button class="secondary" onclick="openDetail('${r.id}')">View / Follow-up</button>${r.mobile?`<a class="btn primary" href="tel:${encodeURIComponent(r.mobile)}">Call</a>`:""}</div></article>`).join(""):'<div class="panel muted">No matching customers.</div>'}
+$("search").addEventListener("input",renderCustomers);$("loanFilter").addEventListener("change",renderCustomers);
+function newCustomer(r=null){$("customerForm").reset();$("recordId").value=r?.id||"";$("dialogTitle").textContent=r?"Edit customer":"Add customer";let map={fLoanType:"loanType",fAccount:"account",fName:"name",fAddress:"address",fMobile:"mobile",fOverdueCount:"overdueCount",fOverdueAmount:"overdueAmount",fInstallment:"installment",fOutstanding:"outstanding",fDueDate:"dueDate",fLoanDate:"loanDate",fAgentName:"agentName",fAgentCode:"agentCode"};Object.entries(map).forEach(([id,k])=>$(id).value=r?.[k]??"");$("customerDialog").showModal()}
+$("customerForm").addEventListener("submit",e=>{e.preventDefault();let id=$("recordId").value||crypto.randomUUID(),old=records.find(r=>r.id===id)||{},account=norm($("fAccount").value);if(!validAccount(account)){toast("Account number must contain digits only.");$("fAccount").focus();return}if(records.some(r=>r.id!==id&&norm(r.account)===account)){toast("This account number already exists.");return}let r={...old,id,account,loanType:$("fLoanType").value.trim(),name:$("fName").value.trim(),address:$("fAddress").value.trim(),mobile:$("fMobile").value.trim(),overdueCount:$("fOverdueCount").value,overdueAmount:$("fOverdueAmount").value,installment:$("fInstallment").value,outstanding:$("fOutstanding").value,dueDate:$("fDueDate").value,loanDate:$("fLoanDate").value,agentName:$("fAgentName").value.trim(),agentCode:$("fAgentCode").value.trim(),followups:old.followups||{},payments:old.payments||[]};if(old.id)records=records.map(x=>x.id===id?r:x);else records.push(r);$("customerDialog").close();save();toast("Customer saved.")});
+function openDetail(id){activeId=id;let r=records.find(x=>x.id===id);if(!r)return;$("detailName").textContent=r.name;$("detailContent").innerHTML=`<div class="panel">${[["Loan type",r.loanType],["Account",r.account],["Address",r.address],["Mobile",r.mobile],["Loan date",r.loanDate],["Due date",r.dueDate],["Overdue count",r.overdueCount],["Overdue amount",money(r.overdueAmount)],["Installment",money(r.installment)],["Outstanding",money(r.outstanding)],["Agent",r.agentName],["Agent code",r.agentCode]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||"—")}</p>`).join("")}</div>`;renderHistory(r);$("followDate").value=today();$("paymentDate").value=today();$("detailDialog").showModal()}
+function today(){return new Date().toISOString().slice(0,10)}
+function renderHistory(r){$("history").innerHTML=[1,2,3].map(n=>{let f=r.followups?.[n];return `<div class="history"><b>Follow-up ${n} ${f?"· "+esc(f.date):"· Pending"}</b>${f?`<p>${esc(f.method)} · Promise ${money(f.promise)}</p><p>${esc(f.remarks)}</p>`:""}</div>`}).join("")+(r.followups?.home||[]).map(f=>`<div class="history"><b>Home visit · ${esc(f.date)}</b><p>${esc(f.remarks)}</p></div>`).join("");$("payments").innerHTML="<h3>Payment history</h3>"+((r.payments||[]).map(p=>`<div class="history">${esc(p.date)} · <b>${money(p.amount)}</b></div>`).join("")||'<p class="muted">No payments recorded.</p>')}
+function editCurrent(){let r=records.find(x=>x.id===activeId);$("detailDialog").close();newCustomer(r)}
+function callCurrent(){let r=records.find(x=>x.id===activeId);if(r?.mobile)location.href="tel:"+r.mobile;else toast("No mobile number entered.")}
+$("followForm").addEventListener("submit",e=>{e.preventDefault();let r=records.find(x=>x.id===activeId);if(!r)return;let n=$("followNo").value,f={date:$("followDate").value,method:$("followMethod").value,promise:$("followPromise").value,remarks:$("followRemarks").value};if(n==="home"){r.followups.home=r.followups.home||[];r.followups.home.push(f)}else r.followups[n]=f;save();renderHistory(r);$("followForm").reset();$("followDate").value=today();toast("Follow-up saved.")});
+$("paymentForm").addEventListener("submit",e=>{e.preventDefault();let r=records.find(x=>x.id===activeId),a=Number($("paymentAmount").value);if(!r||a<=0)return;r.payments=r.payments||[];r.payments.push({amount:a,date:$("paymentDate").value});r.outstanding=Math.max(0,Number(r.outstanding||0)-a);r.overdueAmount=Math.max(0,Number(r.overdueAmount||0)-a);$("paymentAmount").value="";save();renderHistory(r);toast("Payment saved and balance reduced.")});
+function parseCSV(s){let out=[],row=[],cell="",q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===","&&!q){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))out.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))out.push(row);return out}
+function download(name,content,type="text/plain"){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function downloadTemplate(){download("sk-recovery-v1.3-template.csv","loanType,accountNo,name,address,mobile,overdueCount,overdueAmount,installment,outstanding,dueDate,loanDate,agentName,agentCode\n","text/csv")}
+async function readCSV(){let f=$("csvFile").files[0];if(!f){toast("Please choose a CSV file.");return}try{let rows=parseCSV(await f.text()),headers=(rows.shift()||[]).map(x=>x.trim()),keys={loanType:"loanType",accountNo:"account",name:"name",address:"address",mobile:"mobile",overdueCount:"overdueCount",overdueAmount:"overdueAmount",installment:"installment",outstanding:"outstanding",dueDate:"dueDate",loanDate:"loanDate",agentName:"agentName",agentCode:"agentCode"};previewRows=rows.map(row=>{let o={};headers.forEach((h,i)=>o[h]=row[i]||"");let r={};Object.entries(keys).forEach(([a,b])=>r[b]=o[a]||"");return r}).filter(r=>r.account||r.name);if(!previewRows.length)throw Error("No data rows found.");$("previewRows").innerHTML=previewRows.map((r,i)=>{let account=norm(r.account),bad=!validAccount(account)||!r.name.trim()||records.some(x=>norm(x.account)===account)||previewRows.slice(0,i).some(x=>norm(x.account)===account);r._ok=!bad;return `<tr><td>${esc(r.loanType)}</td><td>${esc(r.account)}</td><td>${esc(r.name)}</td><td>${bad?"Invalid / duplicate":"Ready"}</td></tr>`}).join("");let good=previewRows.filter(r=>r._ok).length;$("previewSummary").textContent=`${previewRows.length} rows detected · ${good} eligible. Invalid and duplicate account numbers will be skipped.`;$("previewPanel").hidden=false;$("importStatus").textContent=f.name+" preview ready."}catch(e){toast(e.message)}}
+function confirmImport(){let added=0;previewRows.forEach((r,i)=>{let a=norm(r.account);if(!r._ok||!validAccount(a)||records.some(x=>norm(x.account)===a))return;records.push({...r,account:a,id:crypto.randomUUID(),followups:{},payments:[],batchId:"csv-"+Date.now()});added++});save();cancelPreview();toast(added+" record(s) imported.")}
+function cancelPreview(){previewRows=[];$("previewPanel").hidden=true;$("csvFile").value="";$("importStatus").textContent="No file selected."}
+function filteredReport(){let loan=$("reportLoan").value,agent=$("reportAgent").value.toLowerCase(),from=$("reportFrom").value,to=$("reportTo").value;return records.filter(r=>(!loan||r.loanType===loan)&&(!agent||(r.agentName||"").toLowerCase().includes(agent))&&(!from||!r.dueDate||r.dueDate>=from)&&(!to||!r.dueDate||r.dueDate<=to))}
+function renderReport(){let list=filteredReport();$("reportSummary").textContent=`${list.length} customer record(s) · Outstanding ${money(list.reduce((s,r)=>s+Number(r.outstanding||0),0))}`;$("reportRows").innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.account)}</td><td>${esc(r.name)}</td><td>${esc(r.loanType)}</td><td>${esc(r.overdueCount||"—")}</td><td>${money(r.overdueAmount)}</td><td>${money(r.outstanding)}</td><td>${esc(r.agentName||"—")}</td></tr>`).join(""):'<tr><td colspan="7">No records.</td></tr>'}
+function exportCSV(){let rows=[["Account","Customer","Loan","Overdue count","Overdue amount","Outstanding","Agent"],...filteredReport().map(r=>[r.account,r.name,r.loanType,r.overdueCount,r.overdueAmount,r.outstanding,r.agentName])];let csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("sk-recovery-v1.3-report.csv","\uFEFF"+csv,"text/csv;charset=utf-8")}
+function backup(){download("sk-recovery-v1.3-backup.json",JSON.stringify(records,null,2),"application/json")}
+function deleteAll(){if(!confirm("Delete ALL local records from this browser? This cannot be undone. Export backup first if needed."))return;records=[];save();toast("All local records deleted.")}
+$("securityInfo").onclick=()=>toast("Prototype only. Do not enter confidential bank data.");
+renderAll();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
 </body></html>
