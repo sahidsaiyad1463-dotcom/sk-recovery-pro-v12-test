@@ -67,13 +67,44 @@ async function prepareImport(file){
 }
 function mapImported(o){return {loanType:o.loanType||o.loanCode||"",account:o.accountNo||o.account||o.loanAccountNumber||"",name:o.name||o.customerName||"",address:o.address||"",mobile:o.mobile||o.mobileNumber||"",overdueCount:o.overdueCount||o.overdue||"",overdueAmount:o.overdueAmount||"",outstanding:o.outstanding||o.totalOutstanding||"",dueDate:o.dueDate||"",loanDate:o.loanDate||"",installment:o.installment||o.installmentAmount||"",agentName:o.agentName||"",agentCode:o.agentCode||""}}
 function parseReportText(text){
- const result=[];for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line)continue;
-  let parts=line.split(/\s*\|\s*/);if(parts.length<7)parts=line.split(/\s{2,}/);
-  if(parts.length>=7 && /^\d{2,5}$/.test(parts[0]) && /TEST|[A-Z0-9-]{4,}/i.test(parts[1])){
-   result.push(mapImported({loanType:parts[0],accountNo:parts[1],name:parts[2],mobile:(parts[3]||"").replace(/\D/g,""),overdueCount:(parts[4].match(/\d+/)||[])[0]||"",overdueAmount:(parts[5]||"").replace(/[₹,\s]/g,""),outstanding:(parts[6]||"").replace(/[₹,\s]/g,"")}));continue;
+ const result=[];
+ for(const raw of text.split(/\r?\n/)){
+  const line=raw.trim();
+  if(!line)continue;
+
+  let parts=line.split(/\s*\|\s*/);
+  if(parts.length<7)parts=line.split(/\s{2,}/);
+
+  if(
+   parts.length>=7 &&
+   /^\d{2,5}$/.test(parts[0]) &&
+   /^[0-9Oo]+$/.test(parts[1])
+  ){
+   result.push(mapImported({
+    loanType:parts[0],
+    accountNo:parts[1],
+    name:parts[2],
+    mobile:(parts[3]||"").replace(/\D/g,""),
+    overdueCount:(parts[4].match(/\d+/)||[])[0]||"",
+    overdueAmount:(parts[5]||"").replace(/[₹,\s]/g,""),
+    outstanding:(parts[6]||"").replace(/[₹,\s]/g,"")
+   }));
+   continue;
   }
-  const m=line.match(/^(\d{2,5})\s+(TEST[A-Z0-9-]+)\s+(.+?)\s+(9\d{9})\s+(\d+)\s+₹?([\d,]+)\s+₹?([\d,]+)$/i);
-  if(m)result.push(mapImported({loanType:m[1],accountNo:m[2],name:m[3],mobile:m[4],overdueCount:m[5],overdueAmount:m[6].replace(/,/g,""),outstanding:m[7].replace(/,/g,"")}));
+
+  const m=line.match(/^(\d{2,5})\s+([0-9Oo]+)\s+(.+?)\s+(9\d{9})\s+(\d+)\s+₹?([\d,]+)\s+₹?([\d,]+)$/i);
+
+  if(m){
+   result.push(mapImported({
+    loanType:m[1],
+    accountNo:m[2],
+    name:m[3],
+    mobile:m[4],
+    overdueCount:m[5],
+    overdueAmount:m[6].replace(/,/g,""),
+    outstanding:m[7].replace(/,/g,"")
+   }));
+  }
  }
  return result;
 }
