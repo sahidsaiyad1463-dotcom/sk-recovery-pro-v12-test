@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b49">
+<meta name="description" content="SK Recovery Pro v1.2 - recovery workflow prototype">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>SK Recovery Pro v1.2</title>
+</head>
+<body>
+<header class="topbar"><div class="brand-mark">SK</div><div class="brand-copy"><strong>SK Recovery Pro</strong><small>Recovery Management · v1.2</small></div><button class="icon-btn" id="lockInfo" aria-label="Security information">ⓘ</button></header>
+<main class="page">
+<section class="view active" id="dashboardView">
+ <div class="welcome"><div><p class="eyebrow">WORKSPACE</p><h1>Dashboard</h1><p class="muted" id="todayLabel"></p></div><span class="pill">VERSION 1.2</span></div>
+ <div class="stats-grid">
+  <article class="stat-card"><span>Total customers</span><b id="statCustomers">0</b><small>Saved on this device</small></article>
+  <article class="stat-card"><span>Total outstanding</span><b id="statOutstanding">₹0</b><small>Current balance</small></article>
+  <article class="stat-card"><span>Overdue customers</span><b id="statOverdue">0</b><small>Overdue count greater than zero</small></article>
+  <article class="stat-card"><span>Follow-ups pending</span><b id="statPending">0</b><small>Follow-ups 1, 2 and 3</small></article>
+ </div>
+ <div class="section-heading"><div><p class="eyebrow">OVERDUE TRACKER</p><h2>Overdue count</h2></div></div>
+ <div class="bucket-grid" id="overdueCards"><p class="muted">No overdue records yet.</p></div>
+ <div class="section-heading"><div><p class="eyebrow">PORTFOLIO</p><h2>Loan types</h2></div><button class="text-btn" data-go="customers">View all</button></div>
+ <div class="panel" id="loanSummary"><p class="muted">No customer records yet.</p></div>
+ <div class="section-heading"><div><p class="eyebrow">QUICK ACTION</p><h2>Get started</h2></div></div>
+ <div class="quick-grid"><button class="quick-action" data-go="import"><span>⇧</span><b>Import list</b><small>CSV file</small></button><button class="quick-action" data-action="new-customer"><span>＋</span><b>Add customer</b><small>Enter details manually</small></button></div>
+</section>
+<section class="view" id="customersView">
+ <div class="page-heading"><p class="eyebrow">YOUR PORTFOLIO</p><h1>Customers</h1><p class="muted">Search, review and update customer records.</p></div>
+ <div class="toolbar"><input id="customerSearch" placeholder="Search name, account, mobile..." aria-label="Search customers"><select id="loanFilter"><option value="">All loan types</option></select></div>
+ <div id="activeFilter" class="filter-note"></div><div id="customerList" class="customer-list"><div class="empty-state">No customers yet.</div></div>
+ <button class="fab" data-action="new-customer" aria-label="Add customer">＋</button>
+</section>
+<section class="view" id="importView">
+ <div class="page-heading"><p class="eyebrow">DATA INTAKE</p><h1>Import list</h1><p class="muted">Import PDF, photo or CSV reports and verify extracted data before saving.</p></div>
+ <div class="notice warning"><b>Privacy reminder</b><p>This public GitHub Pages prototype is not approved for confidential bank data. Use dummy/sample records only. Do not upload real customer data.</p></div>
+ <div class="panel upload-panel"><div class="upload-icon">⇧</div><h2>Select report (PDF / JPG / PNG / CSV)</h2><input type="file" id="sourceFile" accept=".csv,.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,text/csv" class="file-input"><label for="sourceFile" class="primary-btn">Choose file</label><p id="fileStatus" class="muted tiny">No file selected.</p><div id="importProgressWrap" hidden><progress id="importProgress" max="100" value="0" style="width:100%"></progress><p id="importProgressText" class="muted tiny">Waiting…</p></div></div>
+ <div class="notice"><b>OCR note</b><p>PDF/photo text recognition uses PDF.js and Tesseract.js from CDN. Internet is required for OCR libraries and language data. Always verify OCR results in Preview before importing.</p></div>
+ <div class="panel"><h2>CSV template</h2><code>loanType,accountNo,name,address,mobile,overdueCount,overdueAmount,installment,outstanding,dueDate,loanDate,agentName,agentCode</code><button class="secondary-btn full" id="downloadTemplate">Download CSV template</button></div>
+ <div id="previewPanel" class="panel" hidden><h2>Import preview — verify and edit</h2><p id="previewSummary" class="muted tiny"></p><div class="table-wrap"><table><thead><tr><th>Loan</th><th>Account</th><th>Name</th><th>Mobile</th><th>Overdue</th><th>Overdue ₹</th><th>Outstanding ₹</th><th>Status</th></tr></thead><tbody id="previewRows"></tbody></table></div><div class="button-row"><button class="primary-btn" id="confirmImport">Import valid rows</button><button class="secondary-btn" id="cancelImport">Cancel preview</button></div></div>
+ <div class="panel"><h2>Test data controls</h2><p class="muted tiny">These controls are for dummy/testing records only. Account numbers beginning TEST or records imported as test batches are treated as test data.</p><div class="button-row"><button class="secondary-btn" id="deleteTestData">Delete test data</button><button class="danger-btn" id="deleteLastBatch">Delete last imported batch</button></div></div>
+</section>
+<section class="view" id="reportsView">
+ <div class="page-heading"><p class="eyebrow">PORTFOLIO INSIGHTS</p><h1>Reports</h1><p class="muted">Filter records and export a spreadsheet or printable report.</p></div>
+ <div class="panel form-grid">
+  <label>Loan type<select id="reportLoanFilter"><option value="">All loan types</option></select></label><label>Agent name<input id="reportAgentFilter" placeholder="Any agent"></label>
+  <label>From due date<input id="reportFrom" type="date"></label><label>To due date<input id="reportTo" type="date"></label>
+  <button class="secondary-btn full span-2" id="applyReport">Apply filters</button>
+ </div>
+ <div class="report-summary" id="reportSummary">0 records</div><div class="button-row"><button class="primary-btn" id="exportCsv">Export Excel-compatible CSV</button><button class="secondary-btn" id="printReport">Print / Save PDF</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Account</th><th>Customer</th><th>Loan</th><th>Overdue count</th><th>Overdue amount</th><th>Outstanding</th><th>Follow-ups / Home visits</th><th>Agent</th></tr></thead><tbody id="reportRows"><tr><td colspan="8">No records.</td></tr></tbody></table></div>
+ <p class="muted tiny">CSV opens in Excel. For PDF, use Print and choose Save as PDF.</p>
+</section>
+<section class="view" id="aboutView">
+ <div class="page-heading"><p class="eyebrow">APPLICATION</p><h1>About</h1></div>
+ <div class="about-card"><div class="about-logo">SK</div><h2>SK Recovery Pro</h2><p>Banking Recovery Management System</p><div class="about-line"></div><p class="muted">Created by</p><h3>Sahid Saiyad</h3><span class="pill">Version 1.2</span></div>
+ <div class="notice warning"><b>Important security limitation</b><p>This is a client-side prototype, not a bank-certified system. Browser local storage is not encrypted or access-controlled to banking standards. Do not enter real customer information. Written bank IT/security approval and a professional security review are required before real deployment.</p></div>
+ <div class="panel"><h2>Local data controls</h2><p class="muted tiny">Records stay in this browser on this device. Clearing browser data may erase them. This is not a secure backup.</p><div class="button-row"><button class="secondary-btn" id="exportBackup">Export local backup</button><button class="danger-btn" id="deleteAll">Delete all local records</button></div></div>
+ <p class="muted tiny center">SK Recovery Pro · Created by Sahid Saiyad</p>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+ <button class="nav-item selected" data-go="dashboard"><span>⌂</span><small>Home</small></button><button class="nav-item" data-go="customers"><span>♙</span><small>Customers</small></button><button class="nav-item" data-go="import"><span>⇧</span><small>Import</small></button><button class="nav-item" data-go="reports"><span>▤</span><small>Reports</small></button><button class="nav-item" data-go="about"><span>ⓘ</span><small>About</small></button>
+</nav>
+<dialog id="customerDialog"><form id="customerForm" method="dialog">
+ <div class="dialog-head"><div><p class="eyebrow">CUSTOMER RECORD</p><h2 id="dialogTitle">Add customer</h2></div><button type="button" class="icon-btn" id="closeDialog">✕</button></div><input type="hidden" id="recordId">
+ <div class="form-grid">
+  <label>Loan type / code<input id="fLoanType" placeholder="e.g. 305" required></label><label>Loan account number<input id="fAccount" required></label>
+  <label class="span-2">Customer name<input id="fName" required></label><label class="span-2">Address<textarea id="fAddress" rows="2"></textarea></label>
+  <label>Mobile number<input id="fMobile" inputmode="tel"></label><label>Overdue count / number<input id="fOverdueCount" type="number" min="0" step="1" placeholder="e.g. 3"></label>
+  <label>Overdue amount (₹)<input id="fOverdueAmount" type="number" min="0" step="0.01"></label><label>Installment (₹)<input id="fInstallment" type="number" min="0" step="0.01"></label>
+  <label>Total outstanding (₹)<input id="fOutstanding" type="number" min="0" step="0.01"></label><label>Due date<input id="fDueDate" type="date"></label><label>Loan date<input id="fLoanDate" type="date"></label>
+  <label>Agent name (optional)<input id="fAgentName"></label><label>Agent code (optional)<input id="fAgentCode"></label>
+ </div>
+ <div class="button-row"><button type="submit" class="primary-btn">Save customer</button><button type="button" class="secondary-btn" id="cancelDialog">Cancel</button></div>
+ </form></dialog>
+<dialog id="detailDialog">
+ <div class="dialog-head"><div><p class="eyebrow">CUSTOMER DETAILS</p><h2 id="detailName">Customer</h2></div><button class="icon-btn" id="closeDetail">✕</button></div>
+ <div id="detailContent"></div><div class="button-row"><button class="primary-btn" id="editCustomer">Edit details</button><button class="secondary-btn" id="callCustomer">Call</button></div>
+ <h3>Follow-up history</h3><div id="followupList"></div><h3>Add follow-up</h3>
+ <form id="followupForm" class="form-grid">
+  <label>Follow-up number<select id="followNumber"><option value="1">Follow-up 1</option><option value="2">Follow-up 2</option><option value="3">Follow-up 3</option><option value="home">Home visit (extra)</option></select></label>
+  <label>Date<input id="followDate" type="date" required></label><label>Method<select id="followMethod"><option>Phone Call</option><option>Home Visit</option><option>Other</option></select></label>
+  <label>Promised payment (₹)<input id="followPromise" type="number" min="0" step="0.01"></label>
+  <label class="span-2">Remarks<textarea id="followRemarks" rows="3" placeholder="Conversation / result / next action"></textarea></label><button class="primary-btn full span-2" type="submit">Save follow-up</button>
+ </form>
+ <h3>Record a payment</h3><form id="paymentForm" class="form-grid"><label>Payment amount (₹)<input id="paymentAmount" type="number" min="0.01" step="0.01" required></label><label>Payment date<input id="paymentDate" type="date" required></label><button class="secondary-btn full span-2" type="submit">Save payment & update balance</button></form><div id="paymentHistory"></div>
+</dialog>
+<div id="toast" role="status" class="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="./app.js"></script>
+</body></html>
